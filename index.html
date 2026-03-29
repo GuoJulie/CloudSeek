@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudSeek - 网盘资源搜索引擎</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- 头部区域 -->
+        <header class="header">
+            <div class="logo">
+                <h1>☁️ CloudSeek</h1>
+                <p>AI驱动的网盘资源搜索工具</p>
+            </div>
+        </header>
+
+        <!-- 搜索区域 -->
+        <main class="main-content">
+            <div class="search-section">
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="输入关键词搜索电影、软件、资料..."
+                        autocomplete="off"
+                    >
+                    <button id="searchBtn" class="search-btn">
+                        🔍 搜索
+                    </button>
+                </div>
+                
+                <div class="filters">
+                    <select id="categoryFilter" class="filter-select">
+                        <option value="all">全部类型</option>
+                        <option value="movie">电影</option>
+                        <option value="software">软件</option>
+                        <option value="document">文档</option>
+                        <option value="music">音乐</option>
+                        <option value="other">其他</option>
+                    </select>
+                    
+                    <select id="sortFilter" class="filter-select">
+                        <option value="relevance">按相关性排序</option>
+                        <option value="date">按时间排序</option>
+                        <option value="downloads">按下载量排序</option>
+                    </select>
+                </div>
+
+                <div class="ai-tip">
+                    <span>💡 AI提示：</span>支持模糊搜索，输入部分名称即可找到相关资源
+                </div>
+            </div>
+
+            <!-- 搜索结果区域 -->
+            <div class="results-section">
+                <div id="resultsContainer" class="results-container">
+                    <div class="empty-state">
+                        <div class="empty-icon">🔍</div>
+                        <h3>开始搜索</h3>
+                        <p>输入关键词，AI将为您找到最相关的网盘资源</p>
+                    </div>
+                </div>
+                
+                <!-- 加载状态 -->
+                <div id="loadingState" class="loading-state hidden">
+                    <div class="spinner"></div>
+                    <p>正在搜索中...</p>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部区域 -->
+        <footer class="footer">
+            <p>© 2024 CloudSeek - 让资源搜索更简单</p>
+        </footer>
+    </div>
+
+    <!-- 结果卡片模板 -->
+    <template id="resultCardTemplate">
+        <div class="result-card">
+            <div class="card-header">
+                <span class="resource-type"></span>
+                <span class="resource-date"></span>
+            </div>
+            <h3 class="resource-title"></h3>
+            <p class="resource-description"></p>
+            <div class="card-footer">
+                <span class="download-count">⬇️ 下载: 0</span>
+                <a href="#" class="download-link" target="_blank">访问资源 →</a>
+            </div>
+        </div>
+    </template>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
