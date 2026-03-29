@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudSeek - 网盘资源搜索</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>☁️ CloudSeek</h1>
+            <p>智能网盘资源搜索工具</p>
+        </header>
+        
+        <main class="main">
+            <div class="search-box">
+                <div class="search-input-wrapper">
+                    <input type="text" id="search-input" placeholder="输入关键词搜索...">
+                    <button id="search-button">搜索</button>
+                </div>
+                <div class="search-options">
+                    <select id="type-filter">
+                        <option value="all">全部类型</option>
+                        <option value="movie">电影</option>
+                        <option value="software">软件</option>
+                        <option value="document">文档</option>
+                        <option value="book">书籍</option>
+                        <option value="other">其他</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="results-container">
+                <div class="results-header">
+                    <h2>搜索结果</h2>
+                    <div class="results-stats" id="results-stats"></div>
+                </div>
+                <div id="results-list" class="results-list">
+                </div>
+            </div>
+        </main>
+        
+        <footer class="footer">
+            <p>&copy; 2024 CloudSeek. All rights reserved.</p>
+        </footer>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
