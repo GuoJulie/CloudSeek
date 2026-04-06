@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudSeek - AI智能网盘搜索</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            color: white;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .ai-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+
+        .search-box {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .search-input-group {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 15px 20px;
+            font-size: 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .search-input:focus {
+            border-color: #667eea;
+        }
+
+        .search-btn {
+            padding: 15px 40px;
+            font-size: 16px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .ai-analysis {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #f093fb;
+        }
+
+        .ai-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .ai-content {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .filter-label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .filter-select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            border-color: #667eea;
+        }
+
+        .results-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .results-title {
+            font-size: 20px;
+            color: #333;
+        }
+
+        .results-count {
+            color: #666;
+        }
+
+        .result-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .result-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .result-title {
+            font-size: 18px;
+            color: #333;
+            font-weight: bold;
+        }
+
+        .result-category {
+            display: inline-block;
+            padding: 5px 12px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .result-description {
+            color: #666;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .result-meta {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #888;
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .download-btn {
+            background: #28a745;
+            color: white;
+        }
+
+        .copy-btn {
+            background: #17a2b8;
+            color: white;
+        }
+
+        .password-info {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 5px 10px;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f0f0f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #666;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+        }
+
+        .error-message {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .match-score {
+            display: inline-block;
+            padding: 3px 8px;
+            background: #e7f3ff;
+            color: #0066cc;
+            border-radius: 4px;
+            font-size: 12px;
+            margin-left: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .search-input-group {
+                flex-direction: column;
+            }
+
+            .filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .result-header {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .result-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>☁️ CloudSeek</h1>
+            <p>AI智能网盘搜索 - 理解您的需求，精准找到资源</p>
+            <div class="ai-badge">🤖 AI语义分析已启用</div>
+        </div>
+
+        <div class="search-box">
+            <div class="search-input-group">
+                <input type="text" class="search-input" id="searchInput" placeholder="输入关键词，如：成龙电影、Python教程、PS软件...">
+                <button class="search-btn" id="searchBtn">🔍 AI搜索</button>
+            </div>
+
+            <div id="aiAnalysis" style="display: none;"></div>
+
+            <div class="filters">
+                <div class="filter-group">
+                    <span class="filter-label">分类：</span>
+                    <select class="filter-select" id="categorySelect">
+                        <option value="all">智能匹配</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <span class="filter-label">排序：</span>
+                    <select class="filter-select" id="sortSelect">
+                        <option value="relevance">按相关度</option>
+                        <option value="date">按时间</option>
+                        <option value="size">按大小</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="results-section">
+            <div class="results-header">
+                <h2 class="results-title">搜索结果</h2>
+                <span class="results-count" id="resultsCount"></span>
+            </div>
+            <div id="resultsContainer">
+                <div class="empty-state">
+                    <div class="empty-icon">🔍</div>
+                    <p>输入关键词，AI将智能分析您的需求</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const resources = [
+            {
+                id: 1,
+                title: "流浪地球2 高清完整版",
+                description: "2023年科幻大片，吴京、刘德华主演，讲述太阳即将毁灭，人类在地球表面建造出巨大的推进器，寻找新的家园。",
+                category: "电影",
+                source: "百度网盘",
+                link: "https://pan.baidu.com/s/abc123def456",
+                password: "1234",
+                size: "15.2GB",
+                size_bytes: 15200000000,
+                date: "2024-01-15",
+                format: "MP4",
+                keywords: ["流浪地球", "吴京", "刘德华", "科幻", "电影", "灾难"]
+            },
+            {
+                id: 2,
+                title: "成龙电影全集1976-2024",
+                description: "成龙经典电影合集，包含《警察故事》《尖峰时刻》《功夫瑜伽》等所有代表作，高清画质。",
+                category: "电影",
+                source: "百度网盘",
+                link: "https://pan.baidu.com/s/cheng123long",
+                password: "jackie",
+                size: "85GB",
+                size_bytes: 85000000000,
+                date: "2024-02-20",
+                format: "MP4",
+                keywords: ["成龙", "Jackie Chan", "警察故事", "尖峰时刻", "功夫瑜伽", "动作", "喜剧"]
+            },
+            {
+                id: 3,
+                title: "Python编程从入门到精通 PDF",
+                description: "Python入门经典教程，适合零基础学习者，包含大量实战案例和习题。",
+                category: "文档",
+                source: "百度网盘",
+                link: "https://pan.baidu.com/s/def789ghi012",
+                password: "5678",
+                size: "85MB",
+                size_bytes: 85000000,
+                date: "2024-02-20",
+                format: "PDF",
+                keywords: ["Python", "编程", "代码", "开发", "教程", "入门"]
+            },
+            {
+                id: 4,
+                title: "Adobe Photoshop 2024 破解版",
+                description: "最新版Photoshop图像处理软件，包含完整功能和插件，支持Windows和Mac。",
+                category: "软件",
+                source: "阿里云盘",
+                link: "https://www.aliyundrive.com/s/jkl345mno678",
+                password: "",
+                size: "2.8GB",
+                size_bytes: 2800000000,
+                date: "2024-03-10",
+                format: "EXE",
+                keywords: ["Photoshop", "PS", "图像处理", "设计", "编辑", "图形"]
+            },
+            {
+                id: 5,
+                title: "2024年考研英语真题及答案",
+                description: "包含2010-2024年考研英语一、英语二历年真题和详细答案解析。",
+                category: "文档",
+                source: "百度网盘",
+                link: "https://pan.baidu.com/s/pqr901stu234",
+                password: "abcd",
+                size: "320MB",
+                size_bytes: 320000000,
+                date: "2024-03-25",
+                format: "PDF",
+                keywords: ["考研", "英语", "真题", "考试", "研究生", "复习"]
+            },
+            {
+                id: 6,
+                title: "周杰伦2024演唱会完整版",
+                description: "周杰伦嘉年华世界巡回演唱会高清录制版，包含经典歌曲串烧。",
+                category: "音乐",
+                source: "百度网盘",
+                link: "https://pan.baidu.com/s/vwx567yz890",
+                password: "2024",
+                size: "8.5GB",
+                size_bytes: 8500000000,
+                date: "2024-04-01",
+                format: "MP4",
+                keywords: ["周杰伦", "Jay", "演唱会", "音乐", "歌曲", "现场"]
+            },
+            {
+                id: 7,
+                title: "CentOS 7 服务器运维教程",
+                description: "从基础到高级的Linux服务器运维完整教程，适合运维工程师学习。",
+                category: "教程",
+                source: "百度网盘",
+                link: "https://pan.baidu.com/s/bcd123efg456",
+                password: "linux",
+                size: "1.2GB",
+                size_bytes: 1200000000,
+                date: "2024-02-15",
+                format: "MP4",
+                keywords: ["CentOS", "Linux", "服务器", "运维", "系统", "管理"]
+            },
+            {
+                id: 8,
+                title: "原神游戏全角色攻略",
+                description: "包含所有角色的培养方案、武器推荐、圣遗物搭配，适合新手参考。",
+                category: "游戏",
+                source: "百度网盘",
+                link: "https://pan.baidu.com/s/hij789klm012",
+                password: "genshin",
+                size: "450MB",
+                size_bytes: 450000000,
+                date: "2024-03-05",
+                format: "PDF",
+                keywords: ["原神", "游戏", "攻略", "角色", "武器", "圣遗物"]
+            },
+            {
+                id: 9,
+                title: "三国演义 1994版 全集",
+                description: "经典老版《三国演义》电视剧，84集完整版，高清修复版。",
+                category: "电影",
+                source: "阿里云盘",
+                link: "https://www.aliyundrive.com/s/nop345qrs678",
+                password: "",
+                size: "25GB",
+                size_bytes: 25000000000,
+                date: "2024-01-20",
+                format: "MP4",
+                keywords: ["三国演义", "三国", "历史", "电视剧", "经典", "名著"]
+            },
+            {
+                id: 10,
+                title: "C++ Primer 中文版 PDF",
+                description: "C++入门经典书籍，全面介绍C++语言特性和标准库。",
+                category: "文档",
+                source: "百度网盘",
+                link: "https://pan.baidu.com/s/tuv901wxy234",
+                password: "cpp",
+                size: "180MB",
+                size_bytes: 180000000,
+                date: "2024-02-28",
+                format: "PDF",
+                keywords: ["C++", "编程", "开发", "语言", "教程", "入门"]
+            },
+            {
+                id: 11,
+                title: "Office 2021 专业版",
+                description: "Microsoft Office 2021专业版，包含Word、Excel、PowerPoint等组件。",
+                category: "软件",
+                source: "百度网盘",
+                link: "https://pan.baidu.com/s/zab567cde890",
+                password: "office",
+                size: "4.2GB",
+                size_bytes: 4200000000,
+                date: "2024-03-18",
+                format: "ISO",
+                keywords: ["Office", "Word", "Excel", "PowerPoint", "办公", "软件"]
+            },
+            {
+                id: 12,
+                title: "成龙历险记 动画全集",
+                description: "成龙历险记经典动画系列，95集完整版，适合各年龄段观看。",
+                category: "电影",
+                source: "百度网盘",
+                link: "https://pan.baidu.com/s/dragon999",
+                password: "adventure",
+                size: "35GB",
+                size_bytes: 35000000000,
+                date: "2024-03-20",
+                format: "MP4",
+                keywords: ["成龙", "历险记", "动画", "卡通", "冒险", "成龙历险记"]
+            }
+        ];
+
+        const aiAnalysis = {
+            analyze: function(keyword) {
+                const analysis = {
+                    intent: '',
+                    category: '',
+                    keywords: [],
+                    confidence: 0
+                };
+
+                const lowerKeyword = keyword.toLowerCase();
+
+                const categoryPatterns = {
+                    '电影': ['电影', 'movie', 'film', '看', '观看', '高清', '完整版', '全集'],
+                    '文档': ['pdf', '文档', '教程', '书', '学习', '资料', '真题'],
+                    '软件': ['软件', '下载', '安装', '破解', '版', 'app', '程序'],
+                    '音乐': ['音乐', '歌曲', '演唱会', '歌', '听'],
+                    '教程': ['教程', '视频', '课程', '教学', '入门'],
+                    '游戏': ['游戏', '攻略', '玩', '手游', '端游']
+                };
+
+                const personNames = ['成龙', 'jackie', 'jay', '周杰伦', '吴京', '刘德华'];
+                const techTerms = ['python', 'c++', '编程', '开发', 'linux', 'centos', '服务器'];
+                const softwareNames = ['ps', 'photoshop', 'office', 'word', 'excel'];
+
+                let matchedCategory = 'all';
+                let matchedKeywords = [];
+                let intent = 'general';
+
+                for (const [cat, patterns] of Object.entries(categoryPatterns)) {
+                    for (const pattern of patterns) {
+                        if (lowerKeyword.includes(pattern)) {
+                            matchedCategory = cat;
+                            matchedKeywords.push(pattern);
+                        }
+                    }
+                }
+
+                for (const name of personNames) {
+                    if (lowerKeyword.includes(name)) {
+                        intent = 'person';
+                        matchedKeywords.push(name);
+                    }
+                }
+
+                for (const term of techTerms) {
+                    if (lowerKeyword.includes(term)) {
+                        intent = 'tech';
+                        matchedKeywords.push(term);
+                    }
+                }
+
+                for (const software of softwareNames) {
+                    if (lowerKeyword.includes(software)) {
+                        intent = 'software';
+                        matchedKeywords.push(software);
+                    }
+                }
+
+                analysis.intent = intent;
+                analysis.category = matchedCategory;
+                analysis.keywords = [...new Set(matchedKeywords)];
+                analysis.confidence = Math.min(95, 50 + matchedKeywords.length * 15);
+
+                return analysis;
+            },
+
+            generateExplanation: function(analysis, keyword) {
+                let explanation = `🤖 AI分析结果：`;
+                
+                const intentMap = {
+                    'person': '您正在搜索与人物相关的资源',
+                    'tech': '您正在搜索技术相关的教程或资料',
+                    'software': '您正在寻找软件资源',
+                    'general': '您正在搜索一般资源'
+                };
+
+                explanation += `<br>📌 ${intentMap[analysis.intent]}`;
+                
+                if (analysis.category !== 'all') {
+                    explanation += `<br>📂 推荐分类：${analysis.category}`;
+                }
+
+                if (analysis.keywords.length > 0) {
+                    explanation += `<br>🔑 识别关键词：${analysis.keywords.join('、')}`;
+                }
+
+                explanation += `<br>📊 置信度：${analysis.confidence}%`;
+
+                return explanation;
+            }
+        };
+
+        function semanticSearch(keyword, analysis) {
+            const results = [];
+            const lowerKeyword = keyword.toLowerCase();
+
+            resources.forEach(resource => {
+                let score = 0;
+                let matches = [];
+
+                if (analysis.intent === 'person') {
+                    for (const kw of analysis.keywords) {
+                        if (resource.keywords.some(k => k.toLowerCase().includes(kw))) {
+                            score += 40;
+                            matches.push(kw);
+                        }
+                    }
+                }
+
+                for (const kw of analysis.keywords) {
+                    if (resource.title.toLowerCase().includes(kw)) {
+                        score += 25;
+                        matches.push(kw);
+                    }
+                    if (resource.description.toLowerCase().includes(kw)) {
+                        score += 15;
+                        matches.push(kw);
+                    }
+                    if (resource.keywords.some(k => k.toLowerCase().includes(kw))) {
+                        score += 20;
+                        matches.push(kw);
+                    }
+                }
+
+                if (analysis.category !== 'all' && resource.category === analysis.category) {
+                    score += 10;
+                }
+
+                if (score >= 30) {
+                    results.push({
+                        ...resource,
+                        match_score: score,
+                        matched_keywords: [...new Set(matches)]
+                    });
+                }
+            });
+
+            const uniqueResults = [];
+            const seenTitles = new Set();
+            const seenLinks = new Set();
+
+            results.forEach(result => {
+                const titleKey = result.title;
+                const linkKey = result.link;
+
+                if (!seenTitles.has(titleKey) && !seenLinks.has(linkKey)) {
+                    seenTitles.add(titleKey);
+                    seenLinks.add(linkKey);
+                    uniqueResults.push(result);
+                }
+            });
+
+            return uniqueResults;
+        }
+
+        function sortResults(results, sortBy) {
+            return results.sort((a, b) => {
+                switch (sortBy) {
+                    case 'date':
+                        return new Date(b.date) - new Date(a.date);
+                    case 'size':
+                        return b.size_bytes - a.size_bytes;
+                    case 'relevance':
+                    default:
+                        return b.match_score - a.match_score;
+                }
+            });
+        }
+
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const categorySelect = document.getElementById('categorySelect');
+        const sortSelect = document.getElementById('sortSelect');
+        const resultsContainer = document.getElementById('resultsContainer');
+        const resultsCount = document.getElementById('resultsCount');
+        const aiAnalysisDiv = document.getElementById('aiAnalysis');
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCategories();
+            setupEventListeners();
+        });
+
+        function loadCategories() {
+            const categories = [];
+            resources.forEach(resource => {
+                if (!categories.includes(resource.category)) {
+                    categories.push(resource.category);
+                }
+            });
+
+            categories.forEach(category => {
+                const option = document.createElement('option');
+                option.value = category;
+                option.textContent = category;
+                categorySelect.appendChild(option);
+            });
+        }
+
+        function setupEventListeners() {
+            searchBtn.addEventListener('click', performSearch);
+            searchInput.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    performSearch();
+                }
+            });
+            categorySelect.addEventListener('change', performSearch);
+            sortSelect.addEventListener('change', performSearch);
+        }
+
+        function performSearch() {
+            const keyword = searchInput.value.trim();
+
+            if (!keyword) {
+                showError('请输入搜索关键词');
+                return;
+            }
+
+            showLoading();
+
+            setTimeout(() => {
+                const analysis = aiAnalysis.analyze(keyword);
+                showAIAnalysis(analysis, keyword);
+
+                let results = semanticSearch(keyword, analysis);
+
+                const selectedCategory = categorySelect.value;
+                if (selectedCategory !== 'all') {
+                    results = results.filter(r => r.category === selectedCategory);
+                }
+
+                results = sortResults(results, sortSelect.value);
+
+                displayResults({
+                    success: true,
+                    keyword: keyword,
+                    total: results.length,
+                    data: results
+                });
+            }, 800);
+        }
+
+        function showAIAnalysis(analysis, keyword) {
+            aiAnalysisDiv.innerHTML = `
+                <div class="ai-analysis">
+                    <div class="ai-title">
+                        🤖 AI智能分析
+                    </div>
+                    <div class="ai-content">
+                        ${aiAnalysis.generateExplanation(analysis, keyword)}
+                    </div>
+                </div>
+            `;
+            aiAnalysisDiv.style.display = 'block';
+        }
+
+        function showLoading() {
+            resultsContainer.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p>🤖 AI正在智能分析中...</p>
+                </div>
+            `;
+            resultsCount.textContent = '';
+            aiAnalysisDiv.style.display = 'none';
+        }
+
+        function showError(message) {
+            resultsContainer.innerHTML = `
+                <div class="error-message">
+                    ⚠️ ${message}
+                </div>
+                <div class="empty-state">
+                    <div class="empty-icon">😕</div>
+                    <p>请尝试其他关键词</p>
+                </div>
+            `;
+            resultsCount.textContent = '';
+        }
+
+        function displayResults(data) {
+            resultsCount.textContent = `找到 ${data.total} 个相关资源`;
+
+            if (data.total === 0) {
+                resultsContainer.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">😔</div>
+                        <p>没有找到相关资源</p>
+                        <p style="margin-top: 10px; color: #999;">试试其他关键词？</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = '';
+            data.data.forEach(item => {
+                const matchedKeywords = item.matched_keywords ? item.matched_keywords.join('、') : '';
+                html += `
+                    <div class="result-item">
+                        <div class="result-header">
+                            <div>
+                                <span class="result-title">${escapeHtml(item.title)}</span>
+                                <span class="match-score">匹配度: ${Math.round(item.match_score)}%</span>
+                            </div>
+                            <span class="result-category">${escapeHtml(item.category)}</span>
+                        </div>
+                        <p class="result-description">${escapeHtml(item.description)}</p>
+                        <div class="result-meta">
+                            <div class="meta-item">
+                                <span>☁️</span>
+                                <span>${escapeHtml(item.source)}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>📁</span>
+                                <span>${escapeHtml(item.size)}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>📅</span>
+                                <span>${escapeHtml(item.date)}</span>
+                            </div>
+                            <div class="meta-item">
+                                <span>📄</span>
+                                <span>${escapeHtml(item.format)}</span>
+                            </div>
+                            ${matchedKeywords ? `
+                                <div class="meta-item">
+                                    <span>🔍</span>
+                                    <span>匹配：${escapeHtml(matchedKeywords)}</span>
+                                </div>
+                            ` : ''}
+                            ${item.password ? `
+                                <div class="password-info">
+                                    🔑 密码: ${escapeHtml(item.password)}
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="result-actions">
+                            <button class="action-btn download-btn" onclick="openLink('${escapeHtml(item.link)}')">
+                                📥 访问链接
+                            </button>
+                            <button class="action-btn copy-btn" onclick="copyLink('${escapeHtml(item.link)}')">
+                                📋 复制链接
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsContainer.innerHTML = html;
+        }
+
+        function openLink(link) {
+            window.open(link, '_blank');
+        }
+
+        function copyLink(link) {
+            navigator.clipboard.writeText(link).then(() => {
+                alert('链接已复制到剪贴板！');
+            }).catch(() => {
+                alert('复制失败，请手动复制');
+            });
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
