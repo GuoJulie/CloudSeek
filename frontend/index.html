@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CloudSeek - 网盘资源在线搜索</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', Arial, sans-serif;
+            background-color: #f5f5f5;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-top: 40px;
+        }
+        
+        h1 {
+            font-size: 36px;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .subtitle {
+            font-size: 18px;
+            color: #7f8c8d;
+        }
+        
+        .search-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        #search-input {
+            width: 60%;
+            padding: 15px;
+            font-size: 16px;
+            border: 2px solid #3498db;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+        
+        #search-btn {
+            padding: 15px 30px;
+            font-size: 16px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        #search-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        .filter-container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        
+        .filter-options {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+        }
+        
+        .filter-option {
+            padding: 8px 16px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .filter-option:hover {
+            background-color: #f0f0f0;
+        }
+        
+        .filter-option.active {
+            background-color: #3498db;
+            color: white;
+            border-color: #3498db;
+        }
+        
+        #results-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .result-item {
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.3s;
+        }
+        
+        .result-item:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        
+        .result-title a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        
+        .result-title a:hover {
+            text-decoration: underline;
+        }
+        
+        .result-info {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+        
+        .result-description {
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .result-link {
+            display: inline-block;
+            padding: 8px 16px;
+            background-color: #27ae60;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background-color 0.3s;
+        }
+        
+        .result-link:hover {
+            background-color: #229954;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        
+        .no-results {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+        
+        @media (max-width: 768px) {
+            #search-input {
+                width: 100%;
+                margin-right: 0;
+                margin-bottom: 10px;
+            }
+            
+            #search-btn {
+                width: 100%;
+            }
+            
+            .filter-options {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>CloudSeek</h1>
+            <p class="subtitle">网盘资源在线搜索工具</p>
+        </header>
+        
+        <div class="search-container">
+            <input type="text" id="search-input" placeholder="请输入搜索关键词，例如：电影、软件、资料名称">
+            <button id="search-btn">搜索</button>
+        </div>
+        
+        <div class="filter-container">
+            <div class="filter-options">
+                <div class="filter-option active" data-filter="all">全部</div>
+                <div class="filter-option" data-filter="movie">电影</div>
+                <div class="filter-option" data-filter="software">软件</div>
+                <div class="filter-option" data-filter="document">文档</div>
+                <div class="filter-option" data-filter="other">其他</div>
+            </div>
+        </div>
+        
+        <div id="results-container">
+            <div class="loading" id="loading">
+                请输入关键词进行搜索
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // 搜索功能
+        document.getElementById('search-btn').addEventListener('click', function() {
+            const keyword = document.getElementById('search-input').value.trim();
+            if (keyword) {
+                search(keyword);
+            }
+        });
+        
+        // 回车键搜索
+        document.getElementById('search-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                const keyword = this.value.trim();
+                if (keyword) {
+                    search(keyword);
+                }
+            }
+        });
+        
+        // 分类筛选
+        document.querySelectorAll('.filter-option').forEach(option => {
+            option.addEventListener('click', function() {
+                // 移除所有active类
+                document.querySelectorAll('.filter-option').forEach(opt => opt.classList.remove('active'));
+                // 添加当前active类
+                this.classList.add('active');
+                
+                // 获取筛选条件
+                const filter = this.dataset.filter;
+                filterResults(filter);
+            });
+        });
+        
+        // 模拟资源数据
+        const mockResources = [
+            {
+                id: 1,
+                title: '法语零基础入门教程',
+                description: '适合零基础学习者的法语入门教程，包含发音、语法和基础对话',
+                url: 'https://pan.baidu.com/s/french123',
+                source: '百度网盘',
+                category: 'document'
+            },
+            {
+                id: 2,
+                title: '法语中级听力训练',
+                description: '提高法语听力水平的专业训练材料，包含各种场景的对话和听力练习',
+                url: 'https://pan.baidu.com/s/french456',
+                source: '百度网盘',
+                category: 'document'
+            },
+            {
+                id: 3,
+                title: '法语商务会话',
+                description: '商务场景下的法语会话教程，适合职场人士学习',
+                url: 'https://pan.baidu.com/s/businessfrench',
+                source: '百度网盘',
+                category: 'document'
+            },
+            {
+                id: 4,
+                title: '成龙电影合集',
+                description: '成龙经典电影合集，包含警察故事、醉拳等代表作',
+                url: 'https://pan.baidu.com/s/jackie123',
+                source: '百度网盘',
+                category: 'movie'
+            },
+            {
+                id: 5,
+                title: '警察故事3超级警察',
+                description: '成龙经典动作电影，讲述警察陈家驹的冒险故事',
+                url: 'https://pan.baidu.com/s/police123',
+                source: '百度网盘',
+                category: 'movie'
+            },
+            {
+                id: 6,
+                title: 'Python编程从入门到精通',
+                description: 'Python编程语言的全面教程，适合初学者和进阶开发者',
+                url: 'https://pan.baidu.com/s/abcdefghij',
+                source: '百度网盘',
+                category: 'document'
+            },
+            {
+                id: 7,
+                title: '服务器运维教程',
+                description: '服务器运维的全面教程，包含Linux系统管理、网络配置等内容',
+                url: 'https://pan.baidu.com/s/server123',
+                source: '百度网盘',
+                category: 'document'
+            }
+        ];
+        
+        // 搜索函数
+        function search(keyword) {
+            const resultsContainer = document.getElementById('results-container');
+            
+            // 显示加载状态
+            resultsContainer.innerHTML = '<div class="loading">正在搜索中...</div>';
+            
+            // 模拟搜索延迟
+            setTimeout(() => {
+                // 模拟搜索逻辑
+                const results = mockResources.filter(resource => {
+                    const title = resource.title.toLowerCase();
+                    const description = resource.description.toLowerCase();
+                    const lowerKeyword = keyword.toLowerCase();
+                    const keywordParts = lowerKeyword.split(' ').filter(word => word.length > 1);
+                    
+                    // 如果没有关键词，返回所有结果
+                    if (keywordParts.length === 0) {
+                        return true;
+                    }
+                    
+                    // 多关键词匹配：确保大部分关键词都能匹配到
+                    let matchedCount = 0;
+                    for (const part of keywordParts) {
+                        if (title.includes(part) || description.includes(part)) {
+                            matchedCount++;
+                        }
+                    }
+                    
+                    // 匹配率达到70%以上才算匹配成功
+                    return matchedCount / keywordParts.length >= 0.7;
+                }).sort((a, b) => {
+                    // 排序：根据匹配度
+                    const titleA = a.title.toLowerCase();
+                    const titleB = b.title.toLowerCase();
+                    const descriptionA = a.description.toLowerCase();
+                    const descriptionB = b.description.toLowerCase();
+                    const lowerKeyword = keyword.toLowerCase();
+                    const keywordParts = lowerKeyword.split(' ').filter(word => word.length > 1);
+                    
+                    let scoreA = 0;
+                    let scoreB = 0;
+                    
+                    // 标题匹配加分
+                    if (titleA.includes(lowerKeyword)) scoreA += 100;
+                    if (titleB.includes(lowerKeyword)) scoreB += 100;
+                    
+                    // 关键词匹配加分
+                    for (const part of keywordParts) {
+                        if (titleA.includes(part)) scoreA += 30;
+                        if (titleB.includes(part)) scoreB += 30;
+                        if (descriptionA.includes(part)) scoreA += 10;
+                        if (descriptionB.includes(part)) scoreB += 10;
+                    }
+                    
+                    return scoreB - scoreA;
+                });
+                
+                displayResults(results);
+            }, 500);
+        }
+        
+        // 显示搜索结果
+        function displayResults(results) {
+            const resultsContainer = document.getElementById('results-container');
+            
+            if (results.length === 0) {
+                resultsContainer.innerHTML = '<div class="no-results">未找到相关资源</div>';
+                return;
+            }
+            
+            let html = '';
+            results.forEach(result => {
+                html += `
+                    <div class="result-item" data-category="${result.category}">
+                        <div class="result-title"><a href="${result.url}" target="_blank">${result.title}</a></div>
+                        <div class="result-info">类型: ${result.category} | 来源: ${result.source}</div>
+                        <div class="result-description">${result.description}</div>
+                        <a href="${result.url}" class="result-link" target="_blank">访问链接</a>
+                    </div>
+                `;
+            });
+            
+            resultsContainer.innerHTML = html;
+        }
+        
+        // 筛选结果
+        function filterResults(filter) {
+            const resultItems = document.querySelectorAll('.result-item');
+            
+            resultItems.forEach(item => {
+                if (filter === 'all' || item.dataset.category === filter) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
